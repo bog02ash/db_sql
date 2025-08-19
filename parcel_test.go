@@ -33,9 +33,7 @@ func getTestParcel() Parcel {
 func TestAddGetDelete(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db") // настройте подключение к БД
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	store := NewParcelStore(db)
 	parcel := getTestParcel()
 
@@ -47,12 +45,15 @@ func TestAddGetDelete(t *testing.T) {
 	// get
 	// получите только что добавленную посылку, убедитесь в отсутствии ошибки
 	// проверьте, что значения всех полей в полученном объекте совпадают со значениями полей в переменной parcel
-	pr, err := store.Get(id)
+	parcelGet, err := store.Get(id)
 	require.NoError(t, err)
-	assert.Equal(t, pr.Client, parcel.Client)
-	assert.Equal(t, pr.Address, parcel.Address)
-	assert.Equal(t, pr.Status, parcel.Status)
-	assert.Equal(t, pr.CreatedAt, parcel.CreatedAt)
+	// необходимо сравнить все поля структуры, но игнорировать поле number
+	// создадим копии с обнуленными полями number
+	copyParcelGet := parcelGet
+	copyParcelGet.Number = 0
+	copyParcel := parcel
+	copyParcel.Number = 0
+	assert.Equal(t, copyParcelGet, copyParcel)
 	// delete
 	// удалите добавленную посылку, убедитесь в отсутствии ошибки
 	// проверьте, что посылку больше нельзя получить из БД
@@ -66,9 +67,7 @@ func TestAddGetDelete(t *testing.T) {
 func TestSetAddress(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db") // настройте подключение к БД
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	store := NewParcelStore(db)
 	parcel := getTestParcel()
 	// add
@@ -92,9 +91,7 @@ func TestSetAddress(t *testing.T) {
 func TestSetStatus(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db") // настройте подключение к БД
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	store := NewParcelStore(db)
 	parcel := getTestParcel()
 	// add
@@ -118,9 +115,7 @@ func TestSetStatus(t *testing.T) {
 func TestGetByClient(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db") // настройте подключение к БД
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	store := NewParcelStore(db)
 	parcels := []Parcel{
 		getTestParcel(),
